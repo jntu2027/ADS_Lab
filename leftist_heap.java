@@ -27,10 +27,8 @@ class leftist {
     }
 
     private Node merge(Node heap1, Node heap2) {
-
         if (heap1 == null)
             return heap2;
-
         if (heap2 == null)
             return heap1;
 
@@ -44,7 +42,6 @@ class leftist {
         } else {
             heap2.rightChild = merge(heap1, heap2.rightChild);
             s_value(heap2);
-
             if (s_value(heap2.leftChild) < s_value(heap2.rightChild)) {
                 swap(heap2);
             }
@@ -60,10 +57,48 @@ class leftist {
     public int deleteMin() {
         if (root == null)
             return -1;
-
         int temp = root.val;
         root = merge(root.leftChild, root.rightChild);
         return temp;
+    }
+
+    // ✅ New Delete Function — deletes a node by its value
+    public boolean delete(int value) {
+        if (root == null) {
+            System.out.println("Heap is empty!");
+            return false;
+        }
+
+        // Helper recursive call
+        root = deleteNode(root, value);
+
+        if (root == null)
+            System.out.println("Deleted " + value + " (heap may now be empty)");
+        else
+            System.out.println("Deleted " + value);
+        return true;
+    }
+
+    // Recursive function to find and delete a node by value
+    private Node deleteNode(Node node, int value) {
+        if (node == null)
+            return null;
+
+        if (node.val == value) {
+            // Merge its left and right subtrees to remove this node
+            return merge(node.leftChild, node.rightChild);
+        }
+
+        // Search in left and right recursively
+        node.leftChild = deleteNode(node.leftChild, value);
+        node.rightChild = deleteNode(node.rightChild, value);
+
+        // Recalculate s-value and fix structure
+        s_value(node);
+        if (s_value(node.leftChild) < s_value(node.rightChild))
+            swap(node);
+
+        return node;
     }
 
     public void prin(Node r) {
@@ -83,12 +118,6 @@ public class leftist_heap {
     public static void main(String[] args) {
         leftist h = new leftist();
 
-        // Initial print (empty tree)
-        System.out.println("Initial tree:");
-        h.prin(null);
-        System.out.println();
-
-        // Insert some values
         System.out.println("Inserting elements...");
         h.insert(14);
         h.insert(7);
@@ -98,27 +127,22 @@ public class leftist_heap {
         h.insert(2);
 
         System.out.println("\nTree after insertions:");
-        h.prin(h.root); // assuming 'root' is public or has a getter
-
-        // Delete min element
-        System.out.println("\nDeleting minimum element...");
-        h.deleteMin();
-
-        System.out.println("\nTree after deleting min:");
         h.prin(h.root);
 
-        // Additional tests
-        System.out.println("\nInserting more elements...");
-        h.insert(1);
-        h.insert(40);
-
-        System.out.println("\nTree after more insertions:");
+        System.out.println("\n\nDeleting 10...");
+        h.delete(10);
         h.prin(h.root);
 
-        System.out.println("\nDeleting min again...");
-        h.deleteMin();
+        System.out.println("\n\nDeleting 7...");
+        h.delete(7);
+        h.prin(h.root);
 
-        System.out.println("\nFinal tree:");
+        System.out.println("\n\nDeleting non-existing 100...");
+        h.delete(100);
+        h.prin(h.root);
+
+        System.out.println("\n\nDeleting minimum element...");
+        h.deleteMin();
         h.prin(h.root);
     }
 }

@@ -22,6 +22,7 @@ class min_max {
         int level = (int) (Math.log(i + 1) / Math.log(2));
         return level % 2 == 0;
     }
+
     private void swap(int i, int j) {
         int temp = arr[i];
         arr[i] = arr[j];
@@ -36,7 +37,7 @@ class min_max {
             return;
 
         int p = parent(max - 1);
-        if (isMinLevel(max-1)) {
+        if (isMinLevel(max - 1)) {
             if (arr[max - 1] < arr[p]) {
                 swap(max - 1, p);
                 bubbleUpMax(p);
@@ -56,7 +57,6 @@ class min_max {
 
     private void bubbleUpMin(int i) {
         int gp = parent(parent(i));
-
         if (gp >= 0 && arr[i] < arr[gp]) {
             swap(i, gp);
             bubbleUpMin(gp);
@@ -65,7 +65,6 @@ class min_max {
 
     private void bubbleUpMax(int i) {
         int gp = parent(parent(i));
-
         if (gp >= 1 && arr[i] > arr[gp]) {
             swap(i, gp);
             bubbleUpMax(gp);
@@ -80,6 +79,8 @@ class min_max {
     }
 
     public int deleteMin() {
+        if (max == 0)
+            throw new RuntimeException("Heap is empty!");
         int temp = arr[0];
         arr[0] = arr[max - 1];
         max--;
@@ -91,34 +92,31 @@ class min_max {
         if (max == 0)
             throw new RuntimeException("Heap is empty!");
         if (max == 1)
-            return arr[max--];
+            return arr[--max];
 
         int maxIndex;
         if (max == 2 || arr[1] > arr[2])
-            maxIndex = 2;
+            maxIndex = 1;
         else
-            maxIndex = 3;
+            maxIndex = 2;
 
         int maximum = arr[maxIndex];
-        arr[maxIndex] = arr[max-1];
+        arr[maxIndex] = arr[max - 1];
         max--;
         pushDownMax(maxIndex);
         return maximum;
     }
 
-
     private boolean isGrandchild(int i, int j) {
-    int l = leftChild(i);
-    int r = rightChild(i);
-    return (j == leftChild(l) || j == rightChild(l) ||
-            j == leftChild(r) || j == rightChild(r));
-}
-
+        int l = leftChild(i);
+        int r = rightChild(i);
+        return (j == leftChild(l) || j == rightChild(l) ||
+                j == leftChild(r) || j == rightChild(r));
+    }
 
     private void pushDownMin(int i) {
         while (true) {
             int smallest = i;
-
             int[] candidates = {
                 leftChild(i), rightChild(i),
                 leftChild(leftChild(i)), rightChild(leftChild(i)),
@@ -131,22 +129,16 @@ class min_max {
                 }
             }
 
-            if (smallest == i) break; 
+            if (smallest == i) break;
 
-            // if smallest is a grandchild
             if (isGrandchild(i, smallest)) {
                 swap(i, smallest);
                 int parentOfSmallest = parent(smallest);
-
-                // check if min/max property with parent violated
-            
                 if (arr[smallest] > arr[parentOfSmallest]) {
                     swap(smallest, parentOfSmallest);
                 }
-
-                i = smallest; // continue pushing down
+                i = smallest;
             } else {
-                // smallest is a child
                 if (arr[smallest] < arr[i]) swap(i, smallest);
                 break;
             }
@@ -156,52 +148,83 @@ class min_max {
     private void pushDownMax(int i) {
         while (true) {
             int largest = i;
-
-            // collect children and grandchildren
             int[] candidates = {
                 leftChild(i), rightChild(i),
                 leftChild(leftChild(i)), rightChild(leftChild(i)),
                 leftChild(rightChild(i)), rightChild(rightChild(i))
             };
 
-            // find largest among all valid candidates
             for (int j : candidates) {
                 if (j < max && arr[j] > arr[largest]) {
                     largest = j;
                 }
             }
 
-            if (largest == i) break;  // already correct
+            if (largest == i) break;
 
-            // if largest is a grandchild
             if (isGrandchild(i, largest)) {
                 swap(i, largest);
                 int parentOfLargest = parent(largest);
-
-                // fix violation with parent
                 if (arr[largest] < arr[parentOfLargest]) {
                     swap(largest, parentOfLargest);
                 }
-
-                i = largest; // continue pushing down
+                i = largest;
             } else {
-                // largest is a direct child
                 if (arr[largest] > arr[i]) swap(i, largest);
                 break;
             }
         }
     }
 
-
     public boolean search(int a) {
-        for (int i : arr) {
-            if (i == a)
+        for (int i = 0; i < max; i++) {
+            if (arr[i] == a)
                 return true;
         }
         return false;
     }
 
+    public boolean delete(int value) {
+        int index = -1;
+        for (int i = 0; i < max; i++) {
+            if (arr[i] == value) {
+                index = i;
+                break;
+            }
+        }
+
+        if (index == -1) {
+            System.out.println("Value not found!");
+            return false;
+        }
+
+        // Replace with last element
+        arr[index] = arr[max - 1];
+        max--;
+
+        // Fix heap property
+        if (isMinLevel(index))
+            pushDownMin(index);
+        else
+            pushDownMax(index);
+
+        // Also check upwards (in case replacement element violates heap above)
+        int p = parent(index);
+        if (p >= 0) {
+            if (isMinLevel(index)) {
+                if (arr[index] > arr[p]) bubbleUpMax(index);
+                else bubbleUpMin(index);
+            } else {
+                if (arr[index] < arr[p]) bubbleUpMin(index);
+                else bubbleUpMax(index);
+            }
+        }
+
+        System.out.println("Deleted " + value);
+        return true;
+    }
 }
+
 
 public class Min_Max_heap {
     public static void main(String[] args) {
@@ -223,5 +246,12 @@ public class Min_Max_heap {
 
         System.out.println("Delete Max: " + heap.deleteMax());
         heap.printHeap();
+
+        System.out.println("\nDeleting element 20:");
+        heap.delete(20);
+        heap.printHeap();
+
+        System.out.println("Deleting element 100 (not found):");
+        heap.delete(100);
     }
 }
